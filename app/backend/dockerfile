@@ -1,0 +1,22 @@
+FROM node:20-alpine
+
+WORKDIR /app
+
+# Copy backend package files
+COPY package*.json ./
+RUN npm install
+
+# Copy backend source
+COPY . .
+
+# Copy and build frontend
+COPY ../frontend ./frontend
+WORKDIR /app/frontend
+RUN npm install && npm run build
+
+# Move build into backend's public folder
+WORKDIR /app
+RUN mkdir -p public && cp -r frontend/dist/* public/
+
+EXPOSE 5000
+CMD ["npm", "start"]
